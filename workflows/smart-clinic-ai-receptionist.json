@@ -1,0 +1,72 @@
+{
+  "name": "Smart Clinic AI Receptionist (Bilingual AR/EN)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clinic-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-intake",
+      "name": "Patient Message Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "1", "name": "patient_name", "value": "={{ $json.body.name || 'Guest' }}", "type": "string" },
+            { "id": "2", "name": "message", "value": "={{ $json.body.message || '' }}", "type": "string" },
+            { "id": "3", "name": "channel", "value": "={{ $json.body.channel || 'whatsapp' }}", "type": "string" }
+          ]
+        }
+      },
+      "id": "normalize-input",
+      "name": "Normalize Intake Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "You are a polite bilingual (Arabic/English) clinic receptionist for Smart Clinic OS. Classify intent into [booking, faq, urgent], reply in the patient's language, and return JSON with keys: intent, reply, suggested_slot."
+        }
+      },
+      "id": "ai-agent",
+      "name": "Clinic Triage AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Patient",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Patient Message Webhook": {
+      "main": [[{ "node": "Normalize Intake Payload", "type": "main", "index": 0 }]]
+    },
+    "Normalize Intake Payload": {
+      "main": [[{ "node": "Clinic Triage AI Agent", "type": "main", "index": 0 }]]
+    },
+    "Clinic Triage AI Agent": {
+      "main": [[{ "node": "Respond to Patient", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
