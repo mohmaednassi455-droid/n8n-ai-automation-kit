@@ -1,0 +1,31 @@
+{
+  "name": "Automated Social Content Pipeline (My World Network Pattern)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] } },
+      "id": "daily-trigger",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Generate a 5-slide Instagram carousel concept and bilingual Arabic/English caption for a positive tourism highlight.",
+        "options": {
+          "systemMessage": "You are a creative director for a positive tourism media network. Return JSON with keys: topic, slides, caption_ar, caption_en, hashtags."
+        }
+      },
+      "id": "content-agent",
+      "name": "AI Content Strategist",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [540, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": { "main": [[{ "node": "AI Content Strategist", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
